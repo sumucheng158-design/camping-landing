@@ -1,21 +1,875 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>網站維護中 - Weiguo Packaging Studio</title>
-    <style>
-        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: #f4f4f4; }
-        .container { text-align: center; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        h1 { color: #333; }
-        p { color: #666; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你的財富人格測驗</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: rgba(255,255,255,0.08);
+    --gold: #c9a84c;
+    --gold-light: #f0d080;
+    --gold-dim: rgba(201,168,76,0.15);
+    --text: #e8e4d8;
+    --muted: rgba(232,228,216,0.5);
+    --accent-a: #e85d5d;
+    --accent-b: #5b8dee;
+    --accent-c: #52c98a;
+    --accent-d: #a78bfa;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans TC', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(201,168,76,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 80%, rgba(91,141,238,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── INTRO SCREEN ── */
+  #intro {
+    text-align: center;
+    padding: 60px 0 40px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--gold-dim);
+    border-radius: 100px;
+    padding: 6px 18px;
+    margin-bottom: 32px;
+    background: var(--gold-dim);
+  }
+
+  h1 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(28px, 7vw, 46px);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 20px;
+    color: #fff;
+  }
+
+  h1 span {
+    color: var(--gold);
+    display: block;
+  }
+
+  .intro-desc {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 40px;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .name-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 28px;
+    text-align: left;
+  }
+
+  .name-section label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .name-section input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .name-section input::placeholder { color: var(--muted); }
+  .name-section input:focus { border-color: var(--gold); }
+
+  .btn-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--gold);
+    color: #0a0a0f;
+    border: none;
+    border-radius: 100px;
+    padding: 16px 40px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .btn-start:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .btn-start:active { transform: scale(0.97); }
+
+  /* ── QUIZ SCREEN ── */
+  #quiz { display: none; }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.06);
+    border-radius: 100px;
+    height: 4px;
+    margin-bottom: 36px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 100px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .q-num {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .q-count { font-size: 12px; color: var(--muted); }
+
+  .q-text {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(17px, 4vw, 22px);
+    font-weight: 700;
+    line-height: 1.6;
+    margin-bottom: 28px;
+    color: #fff;
+  }
+
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .opt-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    width: 100%;
+  }
+
+  .opt-btn:hover {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+    transform: translateX(4px);
+  }
+
+  .opt-btn.selected {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+  }
+
+  .opt-label {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gold);
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .opt-btn.selected .opt-label,
+  .opt-btn:hover .opt-label {
+    background: var(--gold);
+    color: #0a0a0f;
+  }
+
+  /* Option type colors */
+  .opt-btn[data-type="A"] .opt-label { border-color: var(--accent-a); color: var(--accent-a); }
+  .opt-btn[data-type="A"]:hover .opt-label, .opt-btn[data-type="A"].selected .opt-label { background: var(--accent-a); color: #fff; }
+  .opt-btn[data-type="B"] .opt-label { border-color: var(--accent-b); color: var(--accent-b); }
+  .opt-btn[data-type="B"]:hover .opt-label, .opt-btn[data-type="B"].selected .opt-label { background: var(--accent-b); color: #fff; }
+  .opt-btn[data-type="C"] .opt-label { border-color: var(--accent-c); color: var(--accent-c); }
+  .opt-btn[data-type="C"]:hover .opt-label, .opt-btn[data-type="C"].selected .opt-label { background: var(--accent-c); color: #fff; }
+  .opt-btn[data-type="D"] .opt-label { border-color: var(--accent-d); color: var(--accent-d); }
+  .opt-btn[data-type="D"]:hover .opt-label, .opt-btn[data-type="D"].selected .opt-label { background: var(--accent-d); color: #fff; }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+    gap: 12px;
+  }
+
+  .btn-prev {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 12px 24px;
+    color: var(--muted);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-prev:hover { border-color: var(--gold); color: var(--gold); }
+
+  .btn-next {
+    background: var(--gold);
+    color: #0a0a0f;
+    border: none;
+    border-radius: 100px;
+    padding: 12px 32px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    margin-left: auto;
+  }
+
+  .btn-next:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .btn-next:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+  /* ── RESULT SCREEN ── */
+  #result { display: none; }
+
+  .result-header {
+    text-align: center;
+    padding: 48px 0 36px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .persona-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+    display: block;
+    animation: popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275) 0.2s both;
+  }
+
+  .persona-type {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .persona-name {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(26px, 7vw, 40px);
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .persona-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  .score-bars {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.5s ease 0.15s both;
+  }
+
+  .score-bars h3 {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .bar-label { font-size: 13px; width: 110px; flex-shrink: 0; }
+  .bar-track {
+    flex: 1;
+    background: rgba(255,255,255,0.06);
+    border-radius: 100px;
+    height: 8px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 1s cubic-bezier(0.4,0,0.2,1);
+    width: 0;
+  }
+
+  .bar-count { font-size: 13px; color: var(--muted); width: 24px; text-align: right; flex-shrink: 0; }
+
+  .persona-desc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.5s ease 0.25s both;
+  }
+
+  .persona-desc h3 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 17px;
+    margin-bottom: 12px;
+    color: var(--gold);
+  }
+
+  .persona-desc p {
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--muted);
+  }
+
+  .sub-persona {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .sub-persona strong { color: var(--text); }
+
+  .save-section {
+    animation: fadeUp 0.5s ease 0.35s both;
+    text-align: center;
+  }
+
+  .save-section p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .btn-save {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    border-radius: 100px;
+    padding: 14px 36px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, transform 0.15s;
+    margin-right: 12px;
+    margin-bottom: 12px;
+  }
+
+  .btn-save:hover { background: var(--gold); color: #0a0a0f; transform: translateY(-2px); }
+
+  .btn-retry {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 100px;
+    padding: 14px 28px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+    margin-bottom: 12px;
+  }
+
+  .btn-retry:hover { border-color: var(--text); color: var(--text); }
+
+  .save-msg {
+    margin-top: 16px;
+    font-size: 13px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    display: none;
+  }
+
+  .save-msg.success { background: rgba(82,201,138,0.12); color: #52c98a; display: block; }
+  .save-msg.error { background: rgba(232,93,93,0.12); color: #e85d5d; display: block; }
+
+  /* Firebase config notice */
+  .config-notice {
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .config-notice strong { color: var(--gold); }
+  .config-notice code {
+    background: rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-family: monospace;
+    font-size: 12px;
+    color: #c9a84c;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .q-card { animation: fadeUp 0.3s ease both; }
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>網站維護中</h1>
-        <p>請支付10美金以解鎖網站。</p>
-        <p>如有急事，請透過原本的聯繫方式與我們聯絡。</p>
+<div class="container">
+
+  <!-- ── INTRO ── -->
+  <div id="intro">
+    <div class="badge">財富人格測驗</div>
+    <h1>你是哪種<span>賺錢人格？</span></h1>
+    <p class="intro-desc">14 道題目，找出你的財富行動模式<br>以及最適合你的機會類型</p>
+
+    <div class="config-notice">
+      <strong>🔧 設定 Firebase（儲存資料用）</strong><br>
+      請將以下程式碼中的 Firebase 設定替換成你自己的專案資訊：<br>
+      在 <code>firebaseConfig</code> 物件中填入你從 Firebase Console 取得的設定值。<br>
+      如果暫時不需要儲存，直接填答也可以看到結果。
     </div>
+
+    <div class="name-section">
+      <label>你的名稱</label>
+      <input type="text" id="userName" placeholder="輸入你的名字（可匿名）" maxlength="20">
+    </div>
+
+    <button class="btn-start" onclick="startQuiz()">
+      開始測驗 →
+    </button>
+  </div>
+
+  <!-- ── QUIZ ── -->
+  <div id="quiz">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div id="questionArea"></div>
+  </div>
+
+  <!-- ── RESULT ── -->
+  <div id="result">
+    <div class="result-header">
+      <span class="persona-icon" id="rIcon"></span>
+      <div class="persona-type">你的財富人格</div>
+      <div class="persona-name" id="rName"></div>
+      <div class="persona-sub" id="rSub"></div>
+    </div>
+
+    <div class="score-bars">
+      <h3>各維度分佈</h3>
+      <div class="bar-row">
+        <span class="bar-label">⚡ 行動派（A）</span>
+        <div class="bar-track"><div class="bar-fill" id="barA" style="background:var(--accent-a)"></div></div>
+        <span class="bar-count" id="cntA">0</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">🧠 理性派（B）</span>
+        <div class="bar-track"><div class="bar-fill" id="barB" style="background:var(--accent-b)"></div></div>
+        <span class="bar-count" id="cntB">0</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">🤝 人際派（C）</span>
+        <div class="bar-track"><div class="bar-fill" id="barC" style="background:var(--accent-c)"></div></div>
+        <span class="bar-count" id="cntC">0</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">🛡 穩定派（D）</span>
+        <div class="bar-track"><div class="bar-fill" id="barD" style="background:var(--accent-d)"></div></div>
+        <span class="bar-count" id="cntD">0</span>
+      </div>
+    </div>
+
+    <div class="persona-desc">
+      <h3 id="rTitle"></h3>
+      <p id="rDesc"></p>
+      <div class="sub-persona" id="rSub2"></div>
+    </div>
+
+    <div class="save-section">
+      <p>將你的結果儲存到資料庫</p>
+      <button class="btn-save" onclick="saveToFirebase()">💾 儲存結果</button>
+      <button class="btn-retry" onclick="retryQuiz()">↩ 重新測驗</button>
+      <div class="save-msg" id="saveMsg"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+// ============================================================
+// 🔧 請替換成你的 Firebase 設定
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyCYJRgDCdfVgh93H9NBn8lahlU8IiCm7gQ",
+  authDomain: "test-quiz-98a6d.firebaseapp.com",
+  projectId: "test-quiz-98a6d",
+  storageBucket: "test-quiz-98a6d.firebasestorage.app",
+  messagingSenderId: "52848502110",
+  appId: "1:52848502110:web:62ca87b70bae4a2e3b9bcf"
+};
+// ============================================================
+
+let db = null;
+try {
+  const app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+} catch(e) {
+  console.warn('Firebase 初始化失敗，請設定 firebaseConfig');
+}
+
+window._saveToFirestore = async function(data) {
+  if (!db) {
+    return { success: false, msg: '請先設定 Firebase 設定（firebaseConfig）' };
+  }
+  try {
+    await addDoc(collection(db, 'quiz_results'), {
+      ...data,
+      createdAt: serverTimestamp()
+    });
+    return { success: true };
+  } catch(e) {
+    return { success: false, msg: '儲存失敗：' + e.message };
+  }
+};
+</script>
+
+<script>
+const questions = [
+  { q: "如果今天有人介紹一個「可能增加收入」的機會，但你完全不了解，你會？", opts: ["先試再說", "先查資料分析", "問身邊有沒有做過的人", "先放著觀察一陣子"] },
+  { q: "如果你現在的工作穩定，但薪水普通，有一個「不穩定但可能翻倍收入」的選擇，你會？", opts: ["想嘗試轉換", "先評估風險", "問朋友建議", "繼續原本工作"] },
+  { q: "假設你有一筆時間可以經營副業，你會選？", opts: ["做能快速賺錢的", "做有長期規劃的", "做可以跟人互動的", "做輕鬆不壓力的"] },
+  { q: "如果你加入一個新團隊，你通常會？", opts: ["很快進入狀況帶動大家", "先觀察整體運作", "先建立關係", "低調做好自己的事"] },
+  { q: "當你看到朋友收入變高，你的第一反應是？", opts: ["我也要做到", "他是怎麼做到的", "去問他怎麼做", "每個人不同"] },
+  { q: "如果今天有個機會需要你「學新東西＋花時間」，你會？", opts: ["只要有機會就願意", "先看值不值得", "看身邊有沒有人一起", "覺得有點麻煩"] },
+  { q: "當你壓力很大時，你通常會？", opts: ["想辦法突破現況", "分析問題在哪", "找人聊天紓壓", "先維持現狀"] },
+  { q: "如果你未來5年只能選一種生活，你會選？", opts: ["高收入但有挑戰", "穩定成長", "有人脈、有生活", "安穩沒壓力"] },
+  { q: "如果今天給你一個「可以帶人賺錢」的機會，你會？", opts: ["很有興趣", "想了解模式", "想看看團隊", "覺得壓力大"] },
+  { q: "如果你做一件事沒看到成果，你會？", opts: ["再試其他方法", "調整策略", "問別人怎麼做", "先暫停"] },
+  { q: "如果今天要你選一種角色，你會選？", opts: ["帶頭的人", "規劃的人", "對外溝通的人", "穩定執行的人"] },
+  { q: "如果有一個機會「可以增加收入但需要曝光自己」，你會？", opts: ["可以接受", "看形式再決定", "覺得還不錯", "不太想"] },
+  { q: "如果你開始一個副業，你最在意？", opts: ["賺錢速度", "長期穩定", "是否好做、有人帶", "不影響生活"] },
+  { q: "如果現在有機會改變收入結構，你會？", opts: ["想把握", "想研究清楚", "想先了解內容", "再看看"] }
+];
+
+const types = ['A','B','C','D'];
+
+const personas = {
+  'A': {
+    primary: 'A',
+    secondary: null,
+    icon: '🚀',
+    name: '賈伯斯型',
+    sub: '行動派 × 突破型',
+    title: '你是天生的行動者',
+    desc: '你不喜歡原地等待，看到機會就想馬上出手。你有強烈的突破欲望，不怕失敗，因為失敗對你來說只是換方法。你最適合需要快速執行、敢於冒險的創業或業務型機會。',
+  },
+  'AB': {
+    primary: 'A',
+    secondary: 'B',
+    icon: '⚡',
+    name: '馬斯克型',
+    sub: '行動派 × 策略型',
+    title: '你是敢衝也會算的人',
+    desc: '你兼具行動力與策略思維，不只是蠻幹，而是有方向地推進。你願意嘗試，但也會評估風險。這種組合讓你在執行新機會時，比純行動派更有韌性，也比純理性派更有爆發力。',
+  },
+  'B': {
+    primary: 'B',
+    secondary: null,
+    icon: '🧠',
+    name: '比爾蓋茲型',
+    sub: '理性派 × 系統型',
+    title: '你是數據驅動的策略家',
+    desc: '你做決定前會蒐集足夠資訊，不輕易被情緒左右。你的優勢是邏輯清晰、看得長遠，適合需要建立系統和長期規劃的機會。你的弱點是有時會分析過度而錯失時機。',
+  },
+  'BD': {
+    primary: 'B',
+    secondary: 'D',
+    icon: '📐',
+    name: '諸葛亮型',
+    sub: '理性派 × 穩健型',
+    title: '你是謹慎的智謀者',
+    desc: '你有深度的分析能力，同時重視穩定與風險控制。你不會衝動行事，習慣把每個步驟都想清楚再出手。這讓你在複雜環境中能夠保持冷靜，是團隊中最可靠的大腦。',
+  },
+  'C': {
+    primary: 'C',
+    secondary: null,
+    icon: '🌟',
+    name: '張小燕型',
+    sub: '人際派 × 表達型',
+    title: '你的財富藏在人脈裡',
+    desc: '你天生擅長與人連結，對話、互動是你最舒適的狀態。你不需要單打獨鬥，因為你懂得善用身邊的資源與關係。最適合你的機會是需要團隊、需要社群、或需要口碑傳播的類型。',
+  },
+  'CB': {
+    primary: 'C',
+    secondary: 'B',
+    icon: '🎵',
+    name: '周杰倫型',
+    sub: '人際派 × 創意型',
+    title: '你有創意又懂得表達',
+    desc: '你結合了人際連結的溫度與策略思維的深度。你能感受他人需求，又能規劃如何滿足。這讓你在內容創作、品牌經營或顧問類型的工作上特別有優勢。',
+  },
+  'D': {
+    primary: 'D',
+    secondary: null,
+    icon: '🛡',
+    name: '張菲型',
+    sub: '穩定派 × 安全型',
+    title: '你重視生活品質與穩定',
+    desc: '你不追求刺激，但你清楚自己要什麼。你偏好風險低、可預期的機會，而且你執行力穩定，一旦決定就會持續做。你需要的是找到一個適合你步調、有足夠安全感的收入模式。',
+  },
+};
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let userName = '';
+let resultData = {};
+
+function startQuiz() {
+  userName = document.getElementById('userName').value.trim() || '匿名';
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const total = questions.length;
+  const pct = (current / total) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  const q = questions[current];
+  const sel = answers[current];
+
+  const html = `
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="q-num">題目 ${current + 1}</span>
+        <span class="q-count">${current + 1} / ${total}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="options-grid">
+        ${q.opts.map((o, i) => {
+          const t = types[i];
+          return `<button class="opt-btn${sel === t ? ' selected' : ''}" data-type="${t}" onclick="select('${t}')">
+            <span class="opt-label">${t}</span>
+            <span>${o}</span>
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="nav-row">
+        ${current > 0 ? `<button class="btn-prev" onclick="prevQ()">← 上一題</button>` : '<span></span>'}
+        <button class="btn-next" id="btnNext" onclick="nextQ()" ${sel ? '' : 'disabled'}>
+          ${current === total - 1 ? '查看結果 →' : '下一題 →'}
+        </button>
+      </div>
+    </div>
+  `;
+  document.getElementById('questionArea').innerHTML = html;
+}
+
+function select(t) {
+  answers[current] = t;
+  renderQuestion();
+}
+
+function nextQ() {
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function prevQ() {
+  if (current > 0) {
+    current--;
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+
+  const counts = { A: 0, B: 0, C: 0, D: 0 };
+  answers.forEach(a => { if (a) counts[a]++; });
+
+  const sorted = Object.entries(counts).sort((x, y) => y[1] - x[1]);
+  const top = sorted[0][0];
+  const second = sorted[1][1] > 0 && sorted[1][1] >= sorted[0][1] - 2 ? sorted[1][0] : null;
+
+  let personaKey = top;
+  if (second) {
+    const combo = top + second;
+    if (personas[combo]) personaKey = combo;
+  }
+  const p = personas[personaKey] || personas[top];
+
+  document.getElementById('rIcon').textContent = p.icon;
+  document.getElementById('rName').textContent = p.name;
+  document.getElementById('rSub').textContent = p.sub;
+  document.getElementById('rTitle').textContent = p.title;
+  document.getElementById('rDesc').textContent = p.desc;
+
+  const total = questions.length;
+  ['A','B','C','D'].forEach(t => {
+    const cnt = counts[t];
+    document.getElementById('cnt' + t).textContent = cnt;
+    setTimeout(() => {
+      document.getElementById('bar' + t).style.width = (cnt / total * 100) + '%';
+    }, 300);
+  });
+
+  if (second) {
+    const secondPersona = personas[second] || { name: second + '型' };
+    document.getElementById('rSub2').innerHTML = `<strong>副人格：</strong>你同時帶有 ${secondPersona.name || second + '型'} 的特質，讓你在面對機會時更有彈性。`;
+  } else {
+    document.getElementById('rSub2').innerHTML = `<strong>特點：</strong>你的答案相當集中，代表你對自己的風格有清楚的認知。`;
+  }
+
+  resultData = {
+    name: userName,
+    persona: p.name,
+    personaKey,
+    counts,
+    answers,
+    topType: top,
+    secondType: second || null
+  };
+}
+
+async function saveToFirebase() {
+  const btn = document.querySelector('.btn-save');
+  const msg = document.getElementById('saveMsg');
+  btn.textContent = '儲存中...';
+  btn.disabled = true;
+  msg.className = 'save-msg';
+
+  if (window._saveToFirestore) {
+    const res = await window._saveToFirestore(resultData);
+    if (res.success) {
+      msg.textContent = '✓ 儲存成功！資料已記錄到 Firebase Firestore';
+      msg.className = 'save-msg success';
+    } else {
+      msg.textContent = '⚠ ' + res.msg;
+      msg.className = 'save-msg error';
+    }
+  } else {
+    msg.textContent = '⚠ Firebase 尚未初始化，請確認 firebaseConfig 設定';
+    msg.className = 'save-msg error';
+  }
+
+  btn.textContent = '💾 儲存結果';
+  btn.disabled = false;
+}
+
+function retryQuiz() {
+  current = 0;
+  answers = new Array(questions.length).fill(null);
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('saveMsg').className = 'save-msg';
+  document.getElementById('intro').style.display = 'block';
+}
+</script>
 </body>
 </html>
